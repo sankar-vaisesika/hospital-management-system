@@ -8,11 +8,17 @@ from patients.models import PatientProfile
 # Create your views here.
 
 class UserRegistrationAPIView(APIView):
+    """
+    Handles registration for Admin/Doctor/Patient
+    Handles logic for profiles
+    """
     def post(self,request,*args,**kwargs):
+        #initialize serializer with incoming data
         serializer_instance=UserSerializer(data=request.data)
         if serializer_instance.is_valid():
+            #assign the instance with a user object
             user=serializer_instance.save()
-
+            #explicit profile creation based on role
             if user.role=="doctor":
                 DoctorProfile.objects.create(user=user,
                                             department=request.data.get("department"),

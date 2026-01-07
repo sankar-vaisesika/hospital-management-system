@@ -47,4 +47,16 @@ class PatientListAPIView(APIView):
 
         return Response(serializer_instance.data)
     
-    
+class PatientDeleteAPIView(APIView):
+    permission_classes=[IsAuthenticated]
+
+    def delete(self,request,*args,**kwargs):
+        if request.user.role!="admin":
+            return Response({"error":"Admin only"})
+        id=kwargs.get("pk")
+        try:
+            patient=PatientProfile.objects.get(id=id)
+        except PatientProfile.DoesNotExist:
+            return Response({"error":"Patient not found"},status=status.HTTP_403_FORBIDDEN)
+        patient.user.delete()
+        return Response({"message":"Patient deleted"})    
