@@ -11,6 +11,24 @@ class UserRegistrationAPIView(APIView):
     """
     Handles registration for Admin/Doctor/Patient
     Handles logic for profiles
+
+    doctor registration: {
+                        "username": "drjohn",
+                        "password": "test123",
+                        "role": "doctor",
+                        "department": "Cardiology",
+                        "experience": 8,
+                        "consultation_fee": 700,
+                        "specialist_in": "Heart Surgery"
+                        }
+    patient registration:{
+                        "username": "patient1",
+                        "password": "test123",
+                        "role": "patient",
+                        "gender": "Male",
+                        "age": 30
+                        }
+
     """
     def post(self,request,*args,**kwargs):
         #initialize serializer with incoming data

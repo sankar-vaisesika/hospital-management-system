@@ -34,9 +34,9 @@ class DoctorUpdateProfileAPIView(APIView):
 
         if serializer_instance.is_valid():
             serializer_instance.save()
-            return Response(serializer_instance.data)
+            return Response(serializer_instance.data,status=status.HTTP_200_OK)
         
-        return Response(serializer_instance.errors)
+        return Response(serializer_instance.errors,status=status.HTTP_400_BAD_REQUEST)
     
 class DoctorDetailAPIView(APIView):
     """
@@ -75,7 +75,7 @@ class DoctorDeleteAPIView(APIView):
         try:
             doctor=DoctorProfile.objects.get(id=id)
         except DoctorProfile.DoesNotExist:
-            return Response({"error":"Doctor not found"},status=status.HTTP_404_NOT_FOUND)
+            return Response({"error":"Doctor not found"},status=status.HTTP_204_NO_CONTENT)
         
         doctor.user.delete()
 

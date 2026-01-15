@@ -9,17 +9,18 @@ User=settings.AUTH_USER_MODEL
 class Appointment(models.Model):
 
     STATUS_CHOICES=(
-        ('pending','Pending'),
+        ('requested','Requested'),
         ('completed','Completed'),
         ('cancelled','Cancelled'),
         ('approved','Approved'),
     )
 
     patient=models.ForeignKey(PatientProfile,on_delete=models.CASCADE,related_name="appointments")
-    doctor=models.ForeignKey(DoctorProfile,on_delete=models.CASCADE,related_name="appointments")
+    department=models.CharField(max_length=100)
+    doctor=models.ForeignKey(DoctorProfile,on_delete=models.SET_NULL,null=True,blank=True,related_name="appointments")
     appointment_time=models.TimeField()
     appointment_date=models.DateField()
-    status=models.CharField(max_length=20,choices=STATUS_CHOICES,default='pending')
+    status=models.CharField(max_length=20,choices=STATUS_CHOICES,default='requested')
     created_at=models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
