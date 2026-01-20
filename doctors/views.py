@@ -75,8 +75,8 @@ class DoctorDeleteAPIView(APIView):
         try:
             doctor=DoctorProfile.objects.get(id=id)
         except DoctorProfile.DoesNotExist:
-            return Response({"error":"Doctor not found"},status=status.HTTP_204_NO_CONTENT)
+            return Response({"error":"Doctor not found"},status=status.HTTP_404_NOT_FOUND)
         
         doctor.user.delete()
 
-        return Response({"message":"Doctor deleted"})
+        return Response({"message":"Doctor deleted"},status=status.HTTP_204_NO_CONTENT)

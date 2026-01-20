@@ -105,14 +105,14 @@ class AppointmentRequestAPIView(APIView):
 
             return Response({"message":"Appointment request submitted"},status=status.HTTP_201_CREATED)
     
-        return Response(serializer_instance.errors())
+        return Response(serializer_instance.errors,status=status.HTTP_400_BAD_REQUEST)
 
 
     
 class DoctorAppointmentRequestAPIView(APIView):
     """
     Doctor view available requests in the department
-
+    Only shows 'requested' status where no doctor is currently assigned.
     Example Response (200 OK):
     [
         {
@@ -190,11 +190,31 @@ class PatientAppointmentsAPIView(APIView):
         
         patient=request.user.patient_profile
         appointment=Appointment.objects.filter(patient=patient)
-        serializer_instance=AppointmentSerializer(appointment)
+        serializer_instance=AppointmentSerializer(appointment,many=True)
         return Response(serializer_instance.data)
 
 
 class AdminAppointmentListAPIView(APIView):
+    """
+    Master view for administrators to monitor all system appointments.
+    Example response:
+
+    [
+    {
+        "id": 12,
+        "patient": "alice_walker",
+        "doctor": "Dr. James Wilson",
+        "status": "approved"
+    },
+    {
+        "id": 13,
+        "patient": "robert_miller",
+        "doctor": null,
+        "status": "requested"
+    }
+]
+
+    """
     permission_classes=[IsAuthenticated]
     def get(self,request,*args,**kwargs):
         if request.user.role!="admin":

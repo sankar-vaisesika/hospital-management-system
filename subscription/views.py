@@ -11,6 +11,21 @@ from datetime import date,timedelta
 class SubscribeAPIView(APIView):
     '''
     Handles new subscription for patients
+
+    Example Request:
+    POST /api/subscription/subscribe/
+    {
+        "plan":"standard"
+    }
+    Example Response (201):
+    {
+        "id": 1,
+        "plan": "standard",
+        "start_date": "2026-01-20",
+        "end_date": "2026-04-20",
+        "is_active": true
+    }
+    """
     '''
     permission_classes=[IsAuthenticated]
     def post(self,request,*args,**kwargs):
@@ -47,6 +62,16 @@ class SubscribeAPIView(APIView):
         return Response(serializer_instance.errors,status=status.HTTP_400_BAD_REQUEST)
     
 class MySubscriptionAPIView(APIView):
+    """
+    Retrieves the current plan for logged-in patient
+    
+    Example Response(200):
+    {
+        "plan": "premium",
+        "end_date": "2026-07-20",
+        "is_active": true
+    }
+    """
     permission_classes=[IsAuthenticated]
 
     def get(self,request,*args,**kwargs):
@@ -62,4 +87,19 @@ class MySubscriptionAPIView(APIView):
         serializer_instance=SubscriptionSerializer(subscription)
         return Response(serializer_instance.data)
 
-#admin have the access to view subscription data
+class SubscriptionListAPIView(APIView):
+    """
+    Admin-only view to monitor all subscriptions across the platform.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, *args, **kwargs):
+        # RBAC: Only administrators can view the global list
+        if request.user.role != "admin":
+            return Response({"error": "Access denied. Admin privileges required."}, status=status.HTTP_403_FORBIDDEN)
+        
+        # Retrieve all records from the database
+        subscriptions = Subscription.objects.all()
+        # many=True is required for QuerySets (lists)
+        serializer_instance = SubscriptionSerializer(subscriptions, many=True)
+        return Response(serializer_instance.data)
